@@ -156,8 +156,8 @@ ul { list-style: none; }
 .hero h1 {
   font-size: clamp(2.1rem, 4.8vw, 3.4rem);
   font-weight: 800;
-  letter-spacing: 0.28em;
-  text-indent: 0.28em;
+  letter-spacing: 0.78em; /* = old 0.28em + a space + 0.28em, so "SPEL" sits where "S P E L" did */
+  text-indent: 0.78em;
   line-height: 1.15;
 }
 
