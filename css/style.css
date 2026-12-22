@@ -1089,8 +1089,12 @@ a.badge:hover { text-decoration: underline; }
   .feature { grid-template-columns: 300px minmax(0, 1fr); gap: 26px; padding: 22px 0; }
   .feature.flip .media { order: 0; }
   .pi-card { grid-template-columns: 170px minmax(0, 1fr); gap: 24px; padding: 20px; box-shadow: none; }
-  .section-head, .card, .cover-item, .feature, .pub, .conf, .member, .alumni-row, .news-item, .g-item, .topic-list a, .perk, .apply-box { break-inside: avoid; }
+  .section-head, .group-head, .card, .cover-item, .feature, .pub, .conf, .member, .alumni-row, .news-item, .g-item, .topic-list a, .perk, .apply-box, li { break-inside: avoid; }
   .section-head, .pub-year, .group-head { break-after: avoid; }
   .section-head .kicker, .page-hero .kicker, .feature .num { background: none; color: var(--accent); } /* rainbow text prints with stray lines in some PDF viewers */
   li::before { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+@media print and (orientation: landscape) { /* low pages: the heading and the first cards fit on one page, else a card was cut in two */
+  .section-head { margin-bottom: 20px; }
+  .card .thumb { aspect-ratio: 5 / 2; }
 }
