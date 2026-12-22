@@ -3,14 +3,30 @@
 // Reveal animations only apply when JS is running (see .js .reveal in CSS)
 document.documentElement.classList.add("js");
 
-// Mobile nav toggle
+// Mobile nav toggle: closes on a link, on Esc, on a tap outside the header, and when keyboard focus leaves it
 const toggle = document.querySelector(".nav-toggle");
 const nav = document.querySelector(".nav");
 if (toggle && nav) {
-  toggle.addEventListener("click", () => nav.classList.toggle("open"));
-  nav.querySelectorAll("a").forEach((a) =>
-    a.addEventListener("click", () => nav.classList.remove("open"))
-  );
+  const setOpen = (open) => {
+    nav.classList.toggle("open", open);
+    toggle.setAttribute("aria-expanded", String(open));
+  };
+  setOpen(false);
+  toggle.addEventListener("click", () => setOpen(!nav.classList.contains("open")));
+  nav.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => setOpen(false)));
+  document.addEventListener("pointerdown", (e) => {
+    if (!e.target.closest(".site-header")) setOpen(false);
+  });
+  const header = toggle.closest(".site-header");
+  header.addEventListener("focusout", (e) => {
+    if (e.relatedTarget && !header.contains(e.relatedTarget)) setOpen(false);
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && nav.classList.contains("open")) {
+      setOpen(false);
+      toggle.focus();
+    }
+  });
 }
 
 // Scroll reveal (falls back to always-visible if IntersectionObserver is unavailable)
