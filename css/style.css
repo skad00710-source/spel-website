@@ -20,7 +20,8 @@
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
 
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; scroll-padding-top: 104px; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; } /* section links stop below the sticky header, also after the 22px .reveal move */
+section[id] { scroll-margin-top: -33px; } /* a whole section starts right under the header, without a strip of the one above */
 
 body {
   font-family: "Inter", "Pretendard", -apple-system, "Segoe UI", "Malgun Gothic", sans-serif;
@@ -82,6 +83,7 @@ ul { list-style: none; }
   background: none;
   cursor: pointer;
   font-family: inherit;
+  white-space: nowrap;
   transition: color 0.15s, background 0.15s;
 }
 .nav a.top-link:hover,
@@ -137,6 +139,10 @@ ul { list-style: none; }
 .nav-toggle span { top: 20px; }
 .nav-toggle span::before { left: 0; top: -7px; }
 .nav-toggle span::after { left: 0; top: 7px; }
+/* open menu: the three bars turn into a cross */
+.nav-toggle[aria-expanded="true"] span { background: transparent; }
+.nav-toggle[aria-expanded="true"] span::before { transform: translateY(7px) rotate(45deg); }
+.nav-toggle[aria-expanded="true"] span::after { transform: translateY(-7px) rotate(-45deg); }
 
 /* --------------------------------------------------------------------------
    Hero (home) — light, centered, spectral accent
@@ -343,19 +349,15 @@ ul { list-style: none; }
   overflow: hidden;
   border: 1px solid var(--line);
   box-shadow: var(--shadow);
-  width: fit-content;
+  /* at most 400px tall, so wide and near-square figures render at similar sizes without
+     cropping or letterboxing. --r is the picture's width/height, set on each box in
+     research.html: with it the page has its final height before the pictures load, and
+     links such as research.html#area9 land on the right section */
+  width: min(100%, calc(400px * var(--r) + 2px));
   justify-self: center;
   align-self: center;
 }
-/* cap height so wide and near-square figures render at similar sizes,
-   without cropping or letterboxing (frame hugs the image) */
-.feature .media img {
-  display: block;
-  max-width: 100%;
-  max-height: 400px;
-  width: auto;
-  height: auto;
-}
+.feature .media img { width: 100%; height: auto; }
 
 .feature .num {
   font-size: 0.78rem;
@@ -538,6 +540,7 @@ a.badge:hover { text-decoration: underline; }
 .pi-info h3 .kr { font-weight: 500; color: var(--muted); font-size: 1.25rem; }
 .pi-info .role { margin-top: 3px; color: var(--accent); font-weight: 600; font-size: 0.94rem; }
 .pi-info .contact-line { margin-top: 10px; font-size: 0.9rem; color: var(--ink-soft); }
+.nowrap { white-space: nowrap; }
 .pi-info .pi-links { margin-top: 13px; display: flex; flex-wrap: wrap; gap: 8px; }
 .pi-info .pi-links a {
   display: inline-flex;
@@ -582,7 +585,7 @@ a.badge:hover { text-decoration: underline; }
 
 .member-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 22px;
 }
 .member {
@@ -614,7 +617,7 @@ a.badge:hover { text-decoration: underline; }
 .member h3 { font-size: 1.4rem; font-weight: 700; }
 .member h3 .kr { font-weight: 500; color: var(--muted); font-size: 1.15rem; }
 .member .role { margin-top: 5px; font-size: 1.02rem; font-weight: 600; color: var(--accent); }
-.member .m-mail { margin-top: 4px; font-size: 0.92rem; }
+.member .m-mail { margin-top: 4px; font-size: 0.92rem; overflow-wrap: anywhere; }
 .member .m-mail a { color: var(--muted); }
 .member .m-mail a:hover { color: var(--accent); }
 .member .ri-block { margin-top: 14px; }
@@ -658,9 +661,10 @@ a.badge:hover { text-decoration: underline; }
 /* --------------------------------------------------------------------------
    Gallery
    -------------------------------------------------------------------------- */
+/* two photos fill the row; from the third on it is three across, two on tablets, one on phones */
 .gallery-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
   gap: 24px;
 }
 .g-item {
@@ -670,6 +674,7 @@ a.badge:hover { text-decoration: underline; }
   background: #fff;
   transition: transform 0.22s ease, box-shadow 0.22s ease;
 }
+.g-item:only-child { max-width: 640px; }
 .g-item:hover { transform: translateY(-5px); box-shadow: var(--shadow); }
 .g-item .pic {
   aspect-ratio: 4 / 3;
@@ -689,24 +694,6 @@ a.badge:hover { text-decoration: underline; }
   line-height: 1.45;
 }
 .g-item figcaption strong { display: block; color: var(--ink); font-size: 0.92rem; }
-.g-item.placeholder {
-  border-style: dashed;
-  border-width: 2px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  aspect-ratio: 4 / 3.55;
-  color: var(--muted);
-  gap: 8px;
-  text-align: center;
-  padding: 20px;
-}
-.g-item.placeholder .big { font-size: 2rem; }
-.g-item.placeholder:hover { transform: none; box-shadow: none; }
-
-@media (max-width: 960px) { .gallery-grid { grid-template-columns: repeat(2, 1fr); } }
-@media (max-width: 720px) { .gallery-grid { grid-template-columns: 1fr; } }
 
 /* --------------------------------------------------------------------------
    News
@@ -883,19 +870,26 @@ a.badge:hover { text-decoration: underline; }
 /* --------------------------------------------------------------------------
    Responsive
    -------------------------------------------------------------------------- */
+/* two member cards per row on narrow laptops: smaller photo, so names and e-mails keep their room */
+@media (min-width: 961px) and (max-width: 1180px) {
+  .member { padding: 20px 22px; gap: 22px; }
+  .member .photo { flex-basis: 132px; width: 132px; }
+}
+
 @media (max-width: 960px) {
   .cat-grid { grid-template-columns: repeat(2, 1fr); }
   .topic-list { grid-template-columns: 1fr; }
-  .member-grid { grid-template-columns: 1fr; }
+  .member-grid { grid-template-columns: minmax(0, 1fr); }
   .cover-grid { grid-template-columns: repeat(3, 1fr); }
   .perk-grid { grid-template-columns: 1fr; }
-  .feature { grid-template-columns: 1fr; gap: 26px; }
+  .feature { grid-template-columns: minmax(0, 1fr); gap: 26px; }
   .feature.flip .media { order: 0; }
-  .pi-card { grid-template-columns: 1fr; }
+  .pi-card { grid-template-columns: minmax(0, 1fr); }
   .pi-photo { max-width: 255px; }
 }
 
-@media (max-width: 720px) {
+/* menu button instead of the link row, before the lab name and the links squeeze each other */
+@media (max-width: 56.25em) { /* 900px, or wider when the visitor's text size is larger */
   .nav {
     position: fixed;
     top: 70px; left: 0; right: 0;
@@ -908,6 +902,7 @@ a.badge:hover { text-decoration: underline; }
     border-bottom: 1px solid var(--line);
     box-shadow: var(--shadow);
     max-height: calc(100vh - 70px);
+    max-height: calc(100dvh - 70px);
     overflow-y: auto;
   }
   .nav.open { display: flex; }
@@ -921,15 +916,61 @@ a.badge:hover { text-decoration: underline; }
     padding: 0 0 4px 14px;
     min-width: 0;
   }
-  .cat-grid { grid-template-columns: 1fr; }
-  .member { flex-direction: row; gap: 18px; padding: 22px; }
-  .member .photo { flex-basis: 110px; width: 110px; }
-  .member h3 { font-size: 1.15rem; }
-  .member p { font-size: 0.92rem; }
-  .cover-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 720px) {
+  .section { padding: 60px 0; }
+  .section-head { margin-bottom: 30px; }
+  .page-hero { padding: 52px 0 40px; }
   .hero { padding: 80px 0 64px; }
+  .cat-grid, .cat-grid.cols-2 { grid-template-columns: 1fr; }
+  .cover-grid { grid-template-columns: repeat(2, 1fr); }
+
+  .group-head { flex-wrap: wrap; gap: 4px 16px; margin-top: 60px; }
+  .feature { padding: 40px 0; }
+
+  .pi-card { padding: 24px 22px; gap: 26px; }
+  .member { gap: 16px; padding: 18px; align-items: flex-start; }
+  .member .photo { flex-basis: 92px; width: 92px; }
+  .member h3 { font-size: 1.15rem; }
+  .member .role { font-size: 0.92rem; }
+  .member .m-mail { font-size: 0.82rem; }
+  .member .ri-block { margin-top: 10px; }
+  .member .ri { font-size: 0.9rem; }
+  .member .ri-list li { font-size: 0.88rem; }
+
   .news-item { grid-template-columns: 1fr; gap: 4px; }
+  .pub { flex-direction: column; gap: 6px; padding: 16px 18px; }
+
+  /* Join cards: icon beside the text, so the page is not one card per screen */
+  .topic-list, .perk-grid { gap: 12px; }
+  .topic-list a { padding: 14px 16px; }
+  .perk { display: grid; grid-template-columns: 40px minmax(0, 1fr); column-gap: 14px; align-content: start; padding: 18px; }
+  .perk .ico { grid-row: 1 / span 2; width: 40px; height: 40px; margin-bottom: 0; }
+  .perk > :not(.ico) { grid-column: 2; }
   .join-banner { padding: 38px 22px; }
   .apply-box { padding: 26px 22px; }
-  .pub { flex-direction: column; gap: 6px; }
+
+  .site-footer .cols a, .site-footer .cols span { padding: 5px 0; }
+}
+
+/* small phones: keep the lab name on one line */
+@media (max-width: 400px) {
+  .brand { gap: 9px; }
+  .brand img { height: 32px; }
+  .brand .brand-text span { letter-spacing: 0; }
+}
+@media (max-width: 340px) {
+  .site-header .wrap { padding: 0 16px; }
+}
+
+/* phones held sideways: figure and text side by side, menu in three columns */
+@media (min-width: 560px) and (max-width: 960px) and (max-height: 500px) {
+  .feature { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; padding: 28px 0; align-items: start; }
+  .feature .media { align-self: start; }
+  .feature.flip .media { order: 2; }
+}
+@media (min-width: 560px) and (max-width: 56.25em) and (max-height: 500px) {
+  .nav.open { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px 24px; align-items: start; }
+  .nav a.top-link, .nav .dropdown a { padding-top: 7px; padding-bottom: 7px; }
 }
