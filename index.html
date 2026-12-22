@@ -23,7 +23,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css" />
+  <!-- ?v= in the two addresses css/style.css and js/main.js: raise it on all six pages when either file changes, so that no visitor gets the new page with the old styles from the browser cache -->
+  <link rel="stylesheet" href="css/style.css?v=20261222" />
 </head>
 <body>
 
@@ -196,7 +197,7 @@
       <p>Our research has been featured on the covers of leading journals in photonics and materials science.</p>
     </div>
     <!-- 새 표지는 맨 앞에 추가 (이미지 준비 방법과 종류, 링크는 publications.html의 표지 안내와 같음).
-         앞의 세 개는 휴대폰 첫 화면에 바로 보이므로 loading="lazy"를 넣지 않음 -->
+         앞의 여섯 개는 휴대폰을 세우거나 눕힌 첫 화면에 바로 보이므로 loading="lazy"를 넣지 않음 -->
     <div class="cover-strip reveal" role="group" aria-label="Journal covers">
       <figure class="cover-item">
         <a href="https://doi.org/10.1002/lpor.71002" target="_blank" rel="noopener"><div class="frame"><img src="assets/covers/lpr-2026.webp" alt="Laser &amp; Photonics Reviews, inside back cover, 2026" width="600" height="792" /></div></a>
@@ -211,15 +212,15 @@
         <figcaption><strong>Advanced Science</strong>2025 · Inside Back Cover</figcaption>
       </figure>
       <figure class="cover-item">
-        <a href="https://doi.org/10.1002/adma.202370222" target="_blank" rel="noopener"><div class="frame"><img src="assets/covers/am-2023.webp" alt="Advanced Materials, inside back cover, 2023" width="432" height="569" loading="lazy" /></div></a>
+        <a href="https://doi.org/10.1002/adma.202370222" target="_blank" rel="noopener"><div class="frame"><img src="assets/covers/am-2023.webp" alt="Advanced Materials, inside back cover, 2023" width="432" height="569" /></div></a>
         <figcaption><strong>Advanced Materials</strong>2023 · Inside Back Cover</figcaption>
       </figure>
       <figure class="cover-item">
-        <a href="https://doi.org/10.1002/adfm.202370274" target="_blank" rel="noopener"><div class="frame"><img src="assets/covers/afm-2023.webp" alt="Advanced Functional Materials, inside back cover, 2023" width="432" height="569" loading="lazy" /></div></a>
+        <a href="https://doi.org/10.1002/adfm.202370274" target="_blank" rel="noopener"><div class="frame"><img src="assets/covers/afm-2023.webp" alt="Advanced Functional Materials, inside back cover, 2023" width="432" height="569" /></div></a>
         <figcaption><strong>Advanced Functional Materials</strong>2023 · Inside Back Cover</figcaption>
       </figure>
       <figure class="cover-item">
-        <a href="https://doi.org/10.1002/adom.202370057" target="_blank" rel="noopener"><div class="frame"><img src="assets/covers/aom-2023.webp" alt="Advanced Optical Materials, back cover, 2023" width="432" height="569" loading="lazy" /></div></a>
+        <a href="https://doi.org/10.1002/adom.202370057" target="_blank" rel="noopener"><div class="frame"><img src="assets/covers/aom-2023.webp" alt="Advanced Optical Materials, back cover, 2023" width="432" height="569" /></div></a>
         <figcaption><strong>Advanced Optical Materials</strong>2023 · Back Cover</figcaption>
       </figure>
       <figure class="cover-item">
@@ -282,6 +283,6 @@
   </div>
 </footer>
 
-<script src="js/main.js"></script>
+<script src="js/main.js?v=20261222"></script>
 </body>
 </html>

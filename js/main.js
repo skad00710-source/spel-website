@@ -47,6 +47,12 @@ if ("IntersectionObserver" in window) {
   revealEls.forEach((el) => el.classList.add("in"));
 }
 
+// Computers: fetch the remaining pictures once the page is open. Printed or saved as PDF without scrolling first, they would be missing.
+if (matchMedia("(pointer: fine)").matches) {
+  window.addEventListener("load", () =>
+    document.querySelectorAll('img[loading="lazy"]').forEach((img) => { img.loading = "eager"; }));
+}
+
 // Mark active top-level nav link by filename
 const here = location.pathname.split("/").pop() || "index.html";
 document.querySelectorAll(".nav a.top-link").forEach((a) => {

@@ -23,6 +23,7 @@
 html { scroll-behavior: smooth; scroll-padding-top: 104px; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; } /* links to a topic stop a little below the sticky header */
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 section[id] { scroll-margin-top: -33px; } /* a whole section starts right under the header, without a strip of the one above */
+.site-header :is(a, button) { scroll-margin-top: -104px; } /* the header is always in view: tabbing through it must not move the page */
 
 body {
   font-family: "Inter", "Pretendard", -apple-system, "Segoe UI", "Malgun Gothic", sans-serif;
@@ -866,12 +867,13 @@ a.badge:hover { text-decoration: underline; }
   .js .reveal[id] { transform: none; } /* the target of a link only fades in, so the link stops at the right place */
   .js .reveal.in { opacity: 1; transform: none; }
 }
+@media (prefers-reduced-motion: reduce) { .card:hover, .pub:hover, .member:hover, .g-item:hover { transform: none; } }
 
 /* --------------------------------------------------------------------------
    Responsive
    -------------------------------------------------------------------------- */
 /* two member cards per row on narrow laptops: smaller photo, so names and e-mails keep their room */
-@media (min-width: 961px) and (max-width: 1180px) {
+@media (min-width: 960.02px) and (max-width: 1180px) { /* .02: zoomed windows have widths like 960.8px */
   .member { padding: 20px 22px; gap: 22px; }
   .member .photo { flex-basis: 132px; width: 132px; }
 }
