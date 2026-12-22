@@ -991,14 +991,14 @@ a.badge:hover { text-decoration: underline; }
   .page-hero p { margin-top: 16px; }
 
   /* Home: lab name and whose lab it is, then the journal covers, then the other sections */
-  .home, .join { display: flex; flex-direction: column; }
+  .home, .join { display: flex; flex-direction: column; reading-flow: flex-visual; } /* read aloud and tabbed through in the order seen */
   .home > .section { order: 2; }
   .home > .home-covers { order: 1; padding: 0; }
   .home > .home-join { background: none; }
   .home-covers .section-head { display: none; }
   .home-covers .more-link { margin-top: 14px; }
   .hero { padding: 60px 0 0; text-align: left; background: none; overflow: visible; } /* visible: the shadow of the button is not cut */
-  .hero .wrap { display: flex; flex-direction: column; }
+  .hero .wrap { display: flex; flex-direction: column; reading-flow: flex-visual; }
   .hero h1 { font-size: clamp(1.95rem, 4.2vw, 2.9rem); letter-spacing: -0.015em; text-indent: 0; line-height: 1.18; }
   .hero .sub { margin-top: 12px; font-size: 1.2rem; letter-spacing: normal; }
   .hero .lede-kr { margin-top: 6px; }
@@ -1068,6 +1068,7 @@ a.badge:hover { text-decoration: underline; }
 
 /* paper and PDF: no menus, buttons or footer; figures beside their text; entries are not cut in two */
 @media print {
+  .reveal { transition: none; } /* a part that is just fading in is printed in full */
   .site-header { position: static; }
   .nav, .nav.open, .nav-toggle, .hero .cta-row, .hero .spectral-bar, .more-link, .join-banner, .site-footer { display: none; }
   .hero { padding: 28px 0 0; background: none; }
