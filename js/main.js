@@ -1,8 +1,5 @@
 // SPEL site — shared behaviors
 
-// Reveal animations only apply when JS is running (see .js .reveal in CSS)
-document.documentElement.classList.add("js");
-
 // Mobile nav toggle: closes on a link, on Esc, on a tap outside the header, and when keyboard focus leaves it
 const toggle = document.querySelector(".nav-toggle");
 const nav = document.querySelector(".nav");
@@ -31,6 +28,8 @@ if (toggle && nav) {
 
 // Scroll reveal (falls back to always-visible if IntersectionObserver is unavailable)
 const revealEls = document.querySelectorAll(".reveal");
+// The class "js" hides the parts that fade in (see .js .reveal in CSS). It is set only here: if anything above fails, everything stays visible.
+document.documentElement.classList.add("js");
 if ("IntersectionObserver" in window) {
   const observer = new IntersectionObserver(
     (entries) => {
