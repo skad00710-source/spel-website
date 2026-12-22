@@ -32,6 +32,19 @@ document.querySelectorAll(".nav a.top-link").forEach((a) => {
   if (a.getAttribute("href") === here) a.classList.add("active");
 });
 
+// A page opened at a section (board.html#gallery): fonts that arrive late move the text, so line the section up once more.
+// Not after a reload or the back button, and not once the reader has started to scroll.
+const section = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
+const visit = performance.getEntriesByType("navigation")[0];
+if (section && document.fonts && visit && visit.type === "navigate") {
+  let reading = false;
+  ["wheel", "touchstart", "pointerdown", "keydown"].forEach((type) =>
+    window.addEventListener(type, () => { reading = true; }, { once: true, passive: true }));
+  window.addEventListener("load", () => document.fonts.ready.then(() => requestAnimationFrame(() => {
+    if (!reading) section.scrollIntoView({ behavior: "instant" });
+  })));
+}
+
 // Drag-to-scroll for horizontal cover strips (mouse only; touch already scrolls natively)
 document.querySelectorAll(".cover-strip").forEach((strip) => {
   let down = false, moved = false, startX = 0, startLeft = 0;
