@@ -1,5 +1,8 @@
 // SPEL site — shared behaviors
 
+// Reveal animations only apply when JS is running (see .js .reveal in CSS)
+document.documentElement.classList.add("js");
+
 // Mobile nav toggle: closes on a link, on Esc, on a tap outside the header, and when keyboard focus leaves it
 const toggle = document.querySelector(".nav-toggle");
 const nav = document.querySelector(".nav");
@@ -24,6 +27,25 @@ if (toggle && nav) {
       toggle.focus();
     }
   });
+}
+
+// Scroll reveal (falls back to always-visible if IntersectionObserver is unavailable)
+const revealEls = document.querySelectorAll(".reveal");
+if ("IntersectionObserver" in window) {
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((e) => {
+        if (e.isIntersecting) {
+          e.target.classList.add("in");
+          observer.unobserve(e.target);
+        }
+      });
+    },
+    { threshold: 0.12 }
+  );
+  revealEls.forEach((el) => observer.observe(el));
+} else {
+  revealEls.forEach((el) => el.classList.add("in"));
 }
 
 // Mark active top-level nav link by filename
@@ -61,6 +83,7 @@ document.querySelectorAll(".cover-strip").forEach((strip) => {
     strip.classList.remove("dragging");
     window.removeEventListener("pointermove", onMove);
     window.removeEventListener("pointerup", onUp);
+    setTimeout(() => { moved = false; }, 0); // after the click that ends a drag, so that Enter and taps open covers again
   };
 
   strip.addEventListener("pointerdown", (e) => {
