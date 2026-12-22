@@ -1,8 +1,5 @@
 // SPEL site — shared behaviors
 
-// Reveal animations only apply when JS is running (see .js .reveal in CSS)
-document.documentElement.classList.add("js");
-
 // Mobile nav toggle: closes on a link, on Esc, on a tap outside the header, and when keyboard focus leaves it
 const toggle = document.querySelector(".nav-toggle");
 const nav = document.querySelector(".nav");
@@ -29,30 +26,24 @@ if (toggle && nav) {
   });
 }
 
-// Scroll reveal (falls back to always-visible if IntersectionObserver is unavailable)
-const revealEls = document.querySelectorAll(".reveal");
-if ("IntersectionObserver" in window) {
-  const observer = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((e) => {
-        if (e.isIntersecting) {
-          e.target.classList.add("in");
-          observer.unobserve(e.target);
-        }
-      });
-    },
-    { threshold: 0.12 }
-  );
-  revealEls.forEach((el) => observer.observe(el));
-} else {
-  revealEls.forEach((el) => el.classList.add("in"));
-}
-
 // Mark active top-level nav link by filename
 const here = location.pathname.split("/").pop() || "index.html";
 document.querySelectorAll(".nav a.top-link").forEach((a) => {
   if (a.getAttribute("href") === here) a.classList.add("active");
 });
+
+// A page opened at a section (board.html#gallery): fonts that arrive late move the text, so line the section up once more.
+// Not after a reload or the back button, and not once the reader has started to scroll.
+const section = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
+const visit = performance.getEntriesByType("navigation")[0];
+if (section && document.fonts && visit && visit.type === "navigate") {
+  let reading = false;
+  ["wheel", "touchstart", "pointerdown", "keydown"].forEach((type) =>
+    window.addEventListener(type, () => { reading = true; }, { once: true, passive: true }));
+  window.addEventListener("load", () => document.fonts.ready.then(() => requestAnimationFrame(() => {
+    if (!reading) section.scrollIntoView({ behavior: "instant" });
+  })));
+}
 
 // Drag-to-scroll for horizontal cover strips (mouse only; touch already scrolls natively)
 document.querySelectorAll(".cover-strip").forEach((strip) => {
