@@ -1075,6 +1075,7 @@ a.badge:hover { text-decoration: underline; }
   .nav, .nav.open, .nav-toggle, .hero .cta-row, .hero .spectral-bar, .more-link, .join-banner, .site-footer { display: none; }
   .hero { padding: 28px 0 0; background: none; }
   .page-hero { padding: 28px 0 20px; }
+  .page-hero .invite { display: block; } /* on paper it stands in for the banner at the end of Join, which is not printed */
   .section { padding: 28px 0 0; } /* space above only, so that no empty page is left at the end */
   .section.alt { background: none; }
   .section:has(> .wrap > .join-banner:only-child) { display: none; }
