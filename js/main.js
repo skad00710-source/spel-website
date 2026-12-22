@@ -26,6 +26,33 @@ if (toggle && nav) {
   });
 }
 
+// Scroll reveal (falls back to always-visible if IntersectionObserver is unavailable)
+const revealEls = document.querySelectorAll(".reveal");
+// The class "js" hides the parts that fade in (see .js .reveal in CSS). It is set only here: if anything above fails, everything stays visible.
+document.documentElement.classList.add("js");
+if ("IntersectionObserver" in window) {
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((e) => {
+        if (e.isIntersecting) {
+          e.target.classList.add("in");
+          observer.unobserve(e.target);
+        }
+      });
+    },
+    { threshold: 0.12 }
+  );
+  revealEls.forEach((el) => observer.observe(el));
+} else {
+  revealEls.forEach((el) => el.classList.add("in"));
+}
+
+// Computers: fetch the remaining pictures once the page is open. Printed or saved as PDF without scrolling first, they would be missing.
+if (matchMedia("(pointer: fine)").matches) {
+  window.addEventListener("load", () =>
+    document.querySelectorAll('img[loading="lazy"]').forEach((img) => { img.loading = "eager"; }));
+}
+
 // Mark active top-level nav link by filename
 const here = location.pathname.split("/").pop() || "index.html";
 document.querySelectorAll(".nav a.top-link").forEach((a) => {
@@ -61,6 +88,7 @@ document.querySelectorAll(".cover-strip").forEach((strip) => {
     strip.classList.remove("dragging");
     window.removeEventListener("pointermove", onMove);
     window.removeEventListener("pointerup", onUp);
+    setTimeout(() => { moved = false; }, 0); // after the click that ends a drag, so that Enter and taps open covers again
   };
 
   strip.addEventListener("pointerdown", (e) => {
