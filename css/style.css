@@ -21,6 +21,7 @@
 * { margin: 0; padding: 0; box-sizing: border-box; }
 
 html { scroll-behavior: smooth; scroll-padding-top: 104px; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; } /* links to a topic stop a little below the sticky header */
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 section[id] { scroll-margin-top: -33px; } /* a whole section starts right under the header, without a strip of the one above */
 
 body {
@@ -807,8 +808,11 @@ a.badge:hover { text-decoration: underline; }
 /* --------------------------------------------------------------------------
    Responsive
    -------------------------------------------------------------------------- */
-/* narrower than the page width (1280px and a scroll bar): the covers run to the edge of the screen */
-@media (max-width: 1295px) {
+/* six whole covers side by side on laptops and wider; below that the strip runs to the edge of the screen */
+@media (min-width: 1100px) {
+  .cover-strip .cover-item { flex-basis: min(188px, (100% - 100px) / 6); }
+}
+@media (max-width: 1099px) {
   .hero .cover-strip { margin: 36px -24px 0; padding-left: 24px; padding-right: 24px; scroll-padding-left: 24px; }
 }
 
@@ -875,8 +879,7 @@ a.badge:hover { text-decoration: underline; }
   .hero .cover-strip { margin: 20px -24px 0; padding: 8px 24px 16px; scroll-padding-left: 24px; gap: 14px; }
   .cover-strip .cover-item { flex-basis: 150px; }
   .with-photo { grid-template-columns: minmax(0, 1fr); gap: 26px; }
-  .badge:not(:last-child) { margin-right: 5px; }
-  .badge:not(:last-child)::after { content: none; } /* on a phone the line often breaks here: no dot left at its end */
+  .badge:not(:last-child)::after { visibility: hidden; } /* on a phone the line often breaks here: no dot left at its end */
   .cat-grid, .cat-grid.cols-2 { grid-template-columns: 1fr; }
   .cover-grid { grid-template-columns: repeat(2, 1fr); }
 
