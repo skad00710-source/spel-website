@@ -26,6 +26,21 @@ if (toggle && nav) {
   });
 }
 
+// Research has another page in its list (Facilities). Touch screens have no hover, so there the first tap opens the list and the second opens Research.
+document.querySelectorAll(".nav-item > a.top-link").forEach((link) => {
+  const list = link.nextElementSibling;
+  if (![...list.querySelectorAll("a")].some((a) => a.pathname !== link.pathname)) return;
+  let closed = false;
+  link.addEventListener("pointerdown", (e) => {
+    closed = e.pointerType === "touch" && getComputedStyle(list).display === "none";
+  });
+  link.addEventListener("pointercancel", () => { closed = false; }); // the finger moved on to scroll the page
+  link.addEventListener("click", (e) => {
+    if (closed) { e.preventDefault(); link.focus(); }
+    closed = false;
+  });
+});
+
 // Scroll reveal (falls back to always-visible if IntersectionObserver is unavailable)
 const revealEls = document.querySelectorAll(".reveal");
 // The class "js" hides the parts that fade in (see .js .reveal in CSS). It is set only here: if anything above fails, everything stays visible.
