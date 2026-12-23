@@ -870,7 +870,6 @@ a.badge:hover { text-decoration: underline; }
 .devices .kr { display: block; margin-top: 2px; font-size: 0.86rem; font-weight: 500; color: var(--muted); }
 .devices p { margin-top: 6px; font-size: 0.88rem; line-height: 1.5; color: var(--ink-soft); }
 .devices .nowrap, .rooms .nowrap { display: inline-block; white-space: normal; } /* stays together, but may break when it is wider than its column */
-.photo-note { margin-top: 18px; font-size: 0.86rem; color: var(--muted); }
 
 .group-note { padding: 16px 4px; border-bottom: 1px solid var(--line); font-size: 0.94rem; color: var(--ink-soft); }
 .rooms > li {
