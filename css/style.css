@@ -861,6 +861,8 @@ a.badge:hover { text-decoration: underline; }
 /* --------------------------------------------------------------------------
    Facilities: a product picture for each device of the lab, a plain list for the shared cleanroom
    -------------------------------------------------------------------------- */
+#characterization { flex-wrap: wrap; row-gap: 4px; } /* with enlarged text the description goes below the heading */
+#characterization h2, #fabrication h2, #cleanroom h2 { font-size: min(clamp(1.7rem, 3.4vw, 2.1rem), 6.6vw); } /* CHARACTERIZATION is the longest heading of the site */
 .devices { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; margin-top: 28px; }
 @media (max-width: 45em) { .devices { grid-template-columns: repeat(2, minmax(0, 1fr)); } } /* 720px, or wider when the visitor's text size is larger */
 @media (max-width: 19.9em) { .devices { grid-template-columns: minmax(0, 1fr); } }
