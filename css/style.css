@@ -88,8 +88,11 @@ ul { list-style: none; }
   white-space: nowrap;
   transition: color 0.15s, background 0.15s;
 }
-.nav a.top-link:hover,
-.nav .nav-item > button:hover { color: var(--ink); background: var(--bg-soft); }
+@media (hover: hover), not all and (max-width: 56.25em) { /* not in the menu of a phone: the last entry tapped would stay grey */
+  .nav a.top-link:hover,
+  .nav .nav-item > button:hover,
+  .dropdown a:hover { color: var(--ink); background: var(--bg-soft); }
+}
 .nav a.top-link.active { color: var(--accent); }
 
 .nav .nav-item > a .caret {
@@ -120,7 +123,6 @@ ul { list-style: none; }
   font-weight: 500;
   color: var(--ink-soft);
 }
-.dropdown a:hover { background: var(--bg-soft); color: var(--ink); }
 
 .nav-toggle {
   display: none;
@@ -898,6 +900,9 @@ a.badge:hover { text-decoration: underline; }
   .js .reveal { opacity: 0; transform: translateY(22px); transition: opacity 0.65s ease, transform 0.65s ease; }
   .js .reveal[id] { transform: none; } /* the target of a link only fades in, so the link stops at the right place */
   .js .reveal.in { opacity: 1; transform: none; }
+  .nav .caret { transition: transform 0.2s; }
+  .nav-item.open .dropdown { animation: unfold 0.2s ease; }
+  @keyframes unfold { from { opacity: 0; transform: translateY(-6px); } }
 }
 @media (prefers-reduced-motion: reduce) { .card:hover, .pub:hover, .member:hover, .g-item:hover { transform: none; } }
 
@@ -934,24 +939,38 @@ a.badge:hover { text-decoration: underline; }
     gap: 2px;
     display: none;
     border-bottom: 1px solid var(--line);
-    box-shadow: var(--shadow);
+    box-shadow: 0 20px 20px rgba(20, 24, 40, 0.06); /* falls on the page below only, not back on the header */
     max-height: calc(100vh - 70px);
     max-height: calc(100dvh - 70px);
     overflow-y: auto;
   }
   .nav.open { display: flex; }
+  .site-header:has(.nav.open) { background: #fff; } /* otherwise the page shines through above the white menu */
   .nav-toggle { display: block; }
   .nav .nav-item > a.top-link { width: 100%; justify-content: space-between; }
+  /* the menu opens with its groups folded; a tap on a group shows its pages (js/main.js) */
   .dropdown {
     position: static;
-    display: block;
     border: 0;
     box-shadow: none;
-    padding: 0 0 4px 14px;
+    padding: 0 0 6px 14px;
     min-width: 0;
   }
-  .nav a.top-link, .nav .dropdown a { padding-top: 7px; padding-bottom: 7px; }
-  .nav .dropdown a[href="research.html"] { display: none; } /* the entry above it leads to the same page */
+  .nav .nav-item .dropdown { display: none; }
+  .nav .nav-item.open .dropdown { display: block; }
+  .nav a { touch-action: manipulation; } /* two quick taps open and fold a group instead of zooming in */
+  .nav a.top-link { padding-top: 11px; padding-bottom: 11px; }
+  .nav .dropdown a { padding-top: 10px; padding-bottom: 10px; }
+  .nav .nav-item > a .caret { /* an arrow drawn with two lines; it turns over when the group is open */
+    flex: none;
+    width: 9px; height: 9px;
+    margin-right: 4px;
+    font-size: 0;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    transform: translateY(-2px) rotate(45deg);
+  }
+  .nav .nav-item.open > a .caret { transform: translateY(2px) rotate(225deg); }
   .devices { gap: 16px; }
   .devices h3, .devices p { padding: 0 14px; }
 }
@@ -1010,7 +1029,7 @@ a.badge:hover { text-decoration: underline; }
   .feature.flip .media { order: 2; }
 }
 @media (min-width: 560px) and (max-width: 56.25em) and (max-height: 500px) {
-  .nav.open { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px 24px; align-items: start; }
+  .nav.open { display: grid; grid-template-columns: repeat(auto-fit, minmax(max(9.75rem, (100% - 50px) / 3), 1fr)); gap: 2px 24px; align-items: start; } /* fewer columns when the text is enlarged */
 }
 
 /* --------------------------------------------------------------------------
