@@ -1,16 +1,54 @@
 // SPEL site — shared behaviors
 
-// Mobile nav toggle: closes on a link, on Esc, on a tap outside the header, and when keyboard focus leaves it
+// Menu behind the button (phones, upright tablets). It opens with its groups folded: a tap on a group shows its pages and folds the others.
+// It closes on a link, on Esc, on a tap outside the header, when keyboard focus leaves it, and when the window gets wide enough for the link row.
 const toggle = document.querySelector(".nav-toggle");
 const nav = document.querySelector(".nav");
 if (toggle && nav) {
+  const groups = [...nav.querySelectorAll(".nav-item > a.top-link")];
+  const unfold = (group) => groups.forEach((g) => {
+    g.parentElement.classList.toggle("open", g === group);
+    g.setAttribute("aria-expanded", String(g === group));
+  });
   const setOpen = (open) => {
     nav.classList.toggle("open", open);
     toggle.setAttribute("aria-expanded", String(open));
+    unfold(null);
+    nav.scrollTop = 0;
+    groups.forEach((g) => { // links in the row, buttons in the menu
+      if (open) { g.setAttribute("role", "button"); return; }
+      g.removeAttribute("role");
+      g.removeAttribute("aria-expanded");
+    });
   };
   setOpen(false);
   toggle.addEventListener("click", () => setOpen(!nav.classList.contains("open")));
-  nav.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => setOpen(false)));
+  let last = { at: -Infinity }; // the latest tap on a group
+  nav.addEventListener("click", (e) => {
+    const link = e.target.closest("a");
+    if (!link) return;
+    const open = nav.classList.contains("open");
+    // folding a group moves the rows below it: the second tap of a quick double tap must not open what has moved under the finger
+    const second = e.detail && e.timeStamp - last.at < 400 && Math.hypot(e.clientX - last.x, e.clientY - last.y) < 30;
+    if (open && second && link !== last.link) { e.preventDefault(); return; }
+    if (!open || !groups.includes(link)) { setOpen(false); return; }
+    e.preventDefault();
+    last = { link, at: e.timeStamp, x: e.clientX, y: e.clientY };
+    const item = link.parentElement;
+    unfold(item.classList.contains("open") ? null : link);
+    // a menu taller than the screen scrolls: keep the group and its pages in view
+    nav.scrollTop = Math.min(Math.max(nav.scrollTop, item.offsetTop + item.offsetHeight - nav.clientHeight), item.offsetTop);
+  });
+  nav.addEventListener("keydown", (e) => {
+    if (e.key !== " " || e.target.getAttribute("role") !== "button") return;
+    e.preventDefault();
+    if (!e.repeat) e.target.click();
+  });
+  window.addEventListener("resize", () => {
+    if (!nav.classList.contains("open") || getComputedStyle(toggle).display !== "none") return;
+    setOpen(false);
+    document.activeElement.blur(); // in the link row, a focused group shows its list
+  });
   document.addEventListener("pointerdown", (e) => {
     if (!e.target.closest(".site-header")) setOpen(false);
   });
@@ -26,13 +64,13 @@ if (toggle && nav) {
   });
 }
 
-// Research has another page in its list (Facilities). Touch screens have no hover, so there the first tap opens the list and the second opens Research.
+// Link row: Research has another page in its list (Facilities). Touch screens have no hover, so there the first tap opens the list and the second opens Research.
 document.querySelectorAll(".nav-item > a.top-link").forEach((link) => {
   const list = link.nextElementSibling;
   if (![...list.querySelectorAll("a")].some((a) => a.pathname !== link.pathname)) return;
   let closed = false;
   link.addEventListener("pointerdown", (e) => {
-    closed = e.pointerType === "touch" && getComputedStyle(list).display === "none";
+    closed = e.pointerType === "touch" && !nav.classList.contains("open") && getComputedStyle(list).display === "none";
   });
   link.addEventListener("pointercancel", () => { closed = false; }); // the finger moved on to scroll the page
   link.addEventListener("click", (e) => {
